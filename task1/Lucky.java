@@ -1,21 +1,24 @@
 import java.util.concurrent.atomic.AtomicInteger;
 
-
 public class Lucky {
-    static AtomicInteger x = new AtomicInteger(0);
-    static AtomicInteger count = new AtomicInteger(0);
+    static final AtomicInteger x = new AtomicInteger(0);
+    static final AtomicInteger count = new AtomicInteger(0);
+
+    static boolean isLucky(int n) {
+        return (n % 10) + (n / 10) % 10 + (n / 100) % 10
+                == (n / 1000) % 10 + (n / 10000) % 10 + (n / 100000) % 10;
+    }
 
     static class LuckyThread extends Thread {
         @Override
         public void run() {
             while (true) {
-                int current = x.getAndIncrement();
-                if (current >= 999999) break;
-
-                if ((current % 10) + (current / 10) % 10 + (current / 100) % 10
-                        == (current / 1000) % 10 + (current / 10000) % 10
-                        + (current / 100000) % 10) {
-                    System.out.println(current);
+                int n = x.incrementAndGet();
+                if (n > 999999) {
+                    break;
+                }
+                if (isLucky(n)) {
+                    System.out.println(n);
                     count.incrementAndGet();
                 }
             }
